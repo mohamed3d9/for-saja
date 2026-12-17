@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>إلى سجى</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: radial-gradient(circle at top, #1f141a 0%, #0d080c 60%, #050305 100%);
+      color: #f3e9ee;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      user-select: none;
+    }
+
+    /* حاوية القلوب المتطايرة في الخلفية */
+    #bg-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .bg-heart {
+      position: absolute;
+      bottom: -50px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      filter: blur(1px);
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.45;
+      }
+      85% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(-115vh) scale(1.2) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    /* قلوب اللمس */
+    .touch-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 20;
+      font-size: 24px;
+      animation: popFloat 1.4s ease-out forwards;
+    }
+
+    @keyframes popFloat {
+      0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% - 120px)) scale(1.4) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    /* البطاقة الرئيسية مع تأثير البلور */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(25, 16, 22, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #f8b4c4;
+      margin-bottom: 14px;
+    }
+
+    /* الصورة المصغرة المربعة تحت اسم محمد */
+    .mini-photo-wrap {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(248, 180, 196, 0.28);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .mini-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #b79ea8;
+      margin-bottom: 22px;
+    }
+
+    .message-box {
+      min-height: 145px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .message-text {
+      font-size: 17px;
+      line-height: 1.9;
+      color: #f5edf0;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .message-text.fade {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .audio-status {
+      font-size: 13px;
+      color: #d4a5b2;
+      margin-bottom: 18px;
+      min-height: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    button {
+      font-family: 'Tajawal', sans-serif;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b263e, #5a182b);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(139, 38, 62, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f3dce3;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transition: background 0.3s ease, width 0.3s ease;
+    }
+
+    .dot.active {
+      width: 20px;
+      border-radius: 4px;
+      background: #c95b77;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- خلفية القلوب المتطايرة -->
+  <div id="bg-hearts"></div>
+
+  <!-- البطاقة الرئيسية -->
+  <div class="card">
+    <div class="title">محمد ❤️‍🩹</div>
+
+    <!-- الصورة المصغرة المربعة (ضع صورتك في نفس المجلد باسم photo.jpg) -->
+    <div id="miniPhotoWrap" class="mini-photo-wrap">
+      <img
+        src="photo.jpg"
+        alt="صورة"
+        class="mini-photo"
+        onerror="document.getElementById('miniPhotoWrap').style.display='none';"
+      />
+    </div>
+
+    <div class="subtitle">كلام طالع من قلب مكسور ولسه بحبك</div>
+
+    <div class="message-box">
+      <p id="message" class="message-text">
+        سجى... قبل ما تقري الكلام ده، اضغطي الزر التحت ده 💔
+      </p>
+    </div>
+
+    <div id="audioStatus" class="audio-status"></div>
+
+    <div class="buttons">
+      <button id="playBtn" class="btn-primary">اسمعيني يا سجى 🎙️</button>
+      <button id="nextBtn" class="btn-secondary">التالي</button>
+    </div>
+
+    <div id="dots" class="dots"></div>
+  </div>
+
+  <!-- ملفات الصوت (لازم تكون بنفس الأسماء دي في نفس المجلد) -->
+  <audio id="voiceAudio" src="voice.mp3" preload="auto"></audio>
+  <audio id="songAudio" src="song.mp3" preload="auto" loop></audio>
+
+  <script>
+    // الرسائل
+    const messages = [
+      "سجى... قبل ما تقري الكلام ده، اضغطي الزر التحت ده 💔",
+      "ما كان ساهل علي أقف وأقول إني غلطت، بس الوجع الحقيقي إني خذلت زولة كانت دايماً بتستاهل مني الأمان والوفاء.",
+      "الشوق ما خلا فيني حيل، كل ما أحاول أسكتو بلقى تفاصيلك وصوتك وضحكتك لسه ساكنين جواي وما قادرين يطلعوا ❤️‍🩹",
+      "لو الخذلان كسر شي بيناتنا، أنا آسف من كل قلبي على كل دمعة أو لحظة زعل سببتها ليك، حتى لو من غير قصد.",
+      "ما طالب منك شي... بس كوني بخير وادي نفسك فرصة تداوي بيها الوجع السببتو ليك."
+    ];
+
+    let currentIndex = 0;
+    const messageEl = document.getElementById("message");
+    const nextBtn = document.getElementById("nextBtn");
+    const playBtn = document.getElementById("playBtn");
+    const audioStatus = document.getElementById("audioStatus");
+    const dotsContainer = document.getElementById("dots");
+
+    const voiceAudio = document.getElementById("voiceAudio");
+    const songAudio = document.getElementById("songAudio");
+
+    let stage = "idle"; // idle -> voice -> song
+
+    // إنشاء نقاط التقدم
+    messages.forEach((_, idx) => {
+      const dot = document.createElement("div");
+      dot.className = "dot" + (idx === 0 ? " active" : "");
+      dotsContainer.appendChild(dot);
+    });
+
+    function updateDots() {
+      const dots = document.querySelectorAll(".dot");
+      dots.forEach((d, idx) => {
+        d.classList.toggle("active", idx === currentIndex);
+      });
+    }
+
+    // زر التالي
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentIndex = (currentIndex + 1) % messages.length;
+      messageEl.classList.add("fade");
+      setTimeout(() => {
+        messageEl.textContent = messages[currentIndex];
+        messageEl.classList.remove("fade");
+        updateDots();
+      }, 250);
+    });
+
+    // تشغيل التسجيل الصوتي أولاً ثم الأغنية تلقائياً
+    playBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+
+      if (stage === "idle") {
+        stage = "voice";
+        audioStatus.textContent = "جاري تشغيل تسجيلي الصوتي...";
+        playBtn.textContent = "إيقاف مؤقت";
+        voiceAudio.play().catch(() => {
+          audioStatus.textContent = "تأكد من وجود ملف voice.mp3 بجانب index.html";
+          stage = "idle";
+          playBtn.textContent = "اسمعيني يا سجى 🎙️";
+        });
+      } else if (stage === "voice") {
+        if (voiceAudio.paused) {
+          voiceAudio.play();
+          playBtn.textContent = "إيقاف مؤقت";
+          audioStatus.textContent = "جاري تشغيل تسجيلي الصوتي...";
+        } else {
+          voiceAudio.pause();
+          playBtn.textContent = "متابعة الصوت";
+          audioStatus.textContent = "تم إيقاف الصوت مؤقتاً";
+        }
+      } else if (stage === "song") {
+        if (songAudio.paused) {
+          songAudio.play();
+          playBtn.textContent = "إيقاف الأغنية";
+          audioStatus.textContent = "";
+        } else {
+          songAudio.pause();
+          playBtn.textContent = "تشغيل الأغنية";
+          audioStatus.textContent = "";
+        }
+      }
+    });
+
+    // أول ما يخلص تسجيل صوتك، تشتغل الأغنية بهدوء بدون أي نص إضافي
+    voiceAudio.addEventListener("ended", () => {
+      stage = "song";
+      audioStatus.textContent = "";
+      playBtn.textContent = "إيقاف الأغنية";
+      songAudio.play().catch(() => {
+        audioStatus.textContent = "تأكد من وجود ملف song.mp3 بجانب index.html";
+      });
+    });
+
+    // توليد قلوب الخلفية المتطايرة (قلوب مكسورة ومضمدة)
+    const bgHearts = document.getElementById("bg-hearts");
+    const heartSymbols = ["💔", "❤️‍🩹"];
+
+    for (let i = 0; i < 22; i++) {
+      const heart = document.createElement("div");
+      heart.className = "bg-heart";
+      heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = (18 + Math.random() * 22) + "px";
+      heart.style.animationDuration = (9 + Math.random() * 10) + "s";
+      heart.style.animationDelay = (-Math.random() * 15) + "s";
+      bgHearts.appendChild(heart);
+    }
+
+    // إطلاق قلوب مكسورة ومضمدة عند أي لمسة على الشاشة
+    function spawnTouchHearts(x, y) {
+      const count = 4;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "touch-heart";
+        el.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        const dx = (Math.random() - 0.5) * 110 + "px";
+        const rot = (Math.random() - 0.5) * 60 + "deg";
+        el.style.setProperty("--dx", dx);
+        el.style.setProperty("--rot", rot);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1400);
+      }
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+      spawnTouchHearts(e.clientX, e.clientY);
+    });
+  </script>
+</body>
+</html>
