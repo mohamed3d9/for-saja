@@ -81,6 +81,73 @@
       }
     }
 
+    /* شاشة الباسوورد الواجهة */
+    .lock-screen {
+      position: relative;
+      z-index: 15;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(25, 16, 22, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .lock-screen.hidden {
+      display: none;
+    }
+
+    .lock-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f8b4c4;
+      margin-bottom: 8px;
+    }
+
+    .lock-subtitle {
+      font-size: 13px;
+      color: #b79ea8;
+      margin-bottom: 22px;
+    }
+
+    .pass-hint {
+      font-size: 13px;
+      color: #e8b8c5;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .pass-input {
+      width: 100%;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 16px;
+      text-align: center;
+      color: #f5edf0;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(248, 180, 196, 0.25);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      outline: none;
+      direction: ltr;
+    }
+
+    .pass-input:focus {
+      border-color: #c95b77;
+    }
+
+    .pass-error {
+      font-size: 13px;
+      color: #ff8fa8;
+      min-height: 20px;
+      margin-bottom: 14px;
+    }
+
     /* البطاقة الرئيسية مع تأثير البلور */
     .card {
       position: relative;
@@ -95,6 +162,10 @@
       padding: 32px 24px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .card.locked {
+      display: none;
     }
 
     .title {
@@ -216,8 +287,26 @@
   <!-- خلفية القلوب المتطايرة -->
   <div id="bg-hearts"></div>
 
+  <!-- شاشة الباسوورد الواجهة -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-title">أدخل الباسوورد ❤️‍🩹</div>
+    <div class="lock-subtitle">اكتب الباسوورد عشان تفتح الصفحة</div>
+    <div class="pass-hint">الباسوورد تاريخ ميلادي</div>
+    <input
+      id="passInput"
+      type="password"
+      class="pass-input"
+      placeholder="••••"
+      autocomplete="off"
+    />
+    <div id="passError" class="pass-error"></div>
+    <div class="buttons">
+      <button id="unlockBtn" class="btn-primary">فتح الصفحة</button>
+    </div>
+  </div>
+
   <!-- البطاقة الرئيسية -->
-  <div class="card">
+  <div id="mainCard" class="card locked">
     <div class="title">محمد ❤️‍🩹</div>
 
     <!-- الصورة المصغرة المربعة (ضع صورتك في نفس المجلد باسم photo.jpg) -->
@@ -253,6 +342,41 @@
   <audio id="songAudio" src="song.mp3" preload="auto" loop></audio>
 
   <script>
+    // التحقق من الباسوورد
+    const CORRECT_PASS = "25/1";
+    const lockScreen = document.getElementById("lockScreen");
+    const mainCard = document.getElementById("mainCard");
+    const passInput = document.getElementById("passInput");
+    const passError = document.getElementById("passError");
+    const unlockBtn = document.getElementById("unlockBtn");
+
+    function checkPassword() {
+      const entered = passInput.value.trim();
+      if (entered === CORRECT_PASS) {
+        passError.textContent = "";
+        lockScreen.classList.add("hidden");
+        mainCard.classList.remove("locked");
+      } else {
+        passError.textContent = "الباسوورد غير صحيح، حاول تاني";
+      }
+    }
+
+    unlockBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      checkPassword();
+    });
+
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        checkPassword();
+      }
+    });
+
+    passInput.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+    });
+
     // الرسائل
     const messages = [
       "سجى... قبل ما تقري الكلام ده، اضغطي الزر التحت ده 💔",
