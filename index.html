@@ -50,8 +50,12 @@
       bottom: -60px;
       opacity: 0;
       font-weight: 700;
-      color: rgba(248, 180, 196, 0.72);
-      text-shadow: 0 0 10px rgba(201, 91, 119, 0.45);
+      color: #f8b4c4;
+      background: rgba(139, 38, 62, 0.25);
+      border: 1px solid rgba(248, 180, 196, 0.35);
+      border-radius: 999px;
+      padding: 2px 10px;
+      text-shadow: 0 0 10px rgba(201, 91, 119, 0.55);
       letter-spacing: 0.5px;
       direction: ltr;
       white-space: nowrap;
@@ -684,8 +688,13 @@
         songAudio.muted = false;
         songAudio.volume = 1.0;
         songAudio.loop = true;
-        if (songAudio.paused) {
-          songAudio.play().catch(() => {});
+        const p = songAudio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (audioStatus) audioStatus.textContent = "الأغنية تعمل تلقائياً";
+          }).catch(() => {
+            if (audioStatus) audioStatus.textContent = "اضغط في أي مكان لتشغيل الأغنية";
+          });
         }
       } catch (_) {}
     }
@@ -795,82 +804,33 @@
       e.stopPropagation();
     });
 
-    // صندوق خيارات الإرسال داخل الصفحة بدون أي تحويل تلقائي أو فتح tg:resolve
-    let replyActionsWrap = document.getElementById("replyActionsWrap");
-    if (!replyActionsWrap) {
-      replyActionsWrap = document.createElement("div");
-      replyActionsWrap.id = "replyActionsWrap";
-      replyActionsWrap.style.cssText = "display:none; margin-top:10px; gap:8px; flex-direction:column; text-align:center;";
-      replyActionsWrap.innerHTML = `
-        <div id="replyPreview" style="background:rgba(255,255,255,0.05); border:1px solid rgba(248,180,196,0.2); border-radius:12px; padding:10px 12px; font-size:13px; color:#f5edf0; white-space:pre-wrap; text-align:right;"></div>
-        <div style="display:flex; gap:8px;">
-          <button id="copyReplyBtn" type="button" class="btn-secondary" style="flex:1; padding:10px 12px; font-size:13px;">نسخ الرسالة</button>
-          <a id="openTgLink" href="https://t.me/moooo7dy" target="_blank" rel="noopener noreferrer" style="flex:1; display:flex; align-items:center; justify-content:center; text-decoration:none; background:rgba(255,255,255,0.08); color:#f3dce3; border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:10px 12px; font-size:13px; font-weight:700;">فتح محادثة @moooo7dy</a>
-        </div>
-      `;
-      replyStatus.insertAdjacentElement("afterend", replyActionsWrap);
-    }
-
-    function copyTextFallback(str) {
-      if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(str).then(() => true).catch(() => legacyCopy(str));
-      }
-      return Promise.resolve(legacyCopy(str));
-    }
-
-    function legacyCopy(str) {
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = str;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand("copy");
-        document.body.removeChild(ta);
-        return ok;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    const replyPreview = document.getElementById("replyPreview");
-    const copyReplyBtn = document.getElementById("copyReplyBtn");
-    const openTgLink = document.getElementById("openTgLink");
-
-    copyReplyBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const previewText = replyPreview.textContent || "";
-      copyTextFallback(previewText).then((copied) => {
-        replyStatus.textContent = copied
-          ? "تم نسخ الرسالة، تقدر تلصقها في @moooo7dy وقت ما تحب."
-          : "تعذر النسخ تلقائياً، انسخ النص من المربع بالأعلى.";
-      });
-    });
-
     sendReplyBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       const text = replyText.value.trim();
 
       if (!text) {
         replyStatus.textContent = "اكتب رسالة أولاً قبل الإرسال.";
-        replyActionsWrap.style.display = "none";
         return;
       }
 
       const cleanUser = TELEGRAM_USERNAME.replace(/^@+/, "").trim() || "moooo7dy";
       const formattedMsg = "رسالة من سجى ❤️‍🩹:\n" + text;
 
-      replyPreview.textContent = formattedMsg;
-      openTgLink.href = "https://t.me/" + encodeURIComponent(cleanUser);
-      replyActionsWrap.style.display = "flex";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(formattedMsg).catch(() => {});
+      }
 
-      copyTextFallback(formattedMsg).then((copied) => {
-        replyStatus.textContent = copied
-          ? "تم حفظ وتجهيز الرسالة داخل الصفحة ونسخها — بدون أي فتح تلقائي للتليجرام."
-          : "تم تجهيز الرسالة داخل الصفحة — انسخها يدوياً وأرسلها إلى @" + cleanUser + ".";
-      });
+      const tgAppUrl = "tg://resolve?domain=" + encodeURIComponent(cleanUser) + "&text=" + encodeURIComponent(formattedMsg);
+      const tgWebUrl = "https://t.me/" + encodeURIComponent(cleanUser);
+
+      replyStatus.textContent = "جاري فتح محادثة @" + cleanUser + "...";
+      window.location.href = tgAppUrl;
+
+      setTimeout(() => {
+        if (!document.hidden) {
+          window.location.href = tgWebUrl;
+        }
+      }, 900);
     });
 
     // توليد قلوب الخلفية المتطايرة (قلوب مكسورة ومضمدة) مع التواريخ الأربعة
