@@ -511,13 +511,37 @@
   <audio id="songAudio" src="song.mp3" preload="auto" playsinline loop></audio>
 
   <script>
-    // التحقق من الباسوورد
+    // التحقق من الباسوورد + إشعار تليجرام وعداد KV عبر Cloudflare Worker
     const CORRECT_PASS = "25/1";
+    const SAJA_WORKER_URL = "https://saga-notify.md0905062502.workers.dev/";
+    let sajaNotifiedThisSession = false;
+
     const lockScreen = document.getElementById("lockScreen");
     const mainCard = document.getElementById("mainCard");
     const passInput = document.getElementById("passInput");
     const passError = document.getElementById("passError");
     const unlockBtn = document.getElementById("unlockBtn");
+
+    async function notifySajaUnlock() {
+      if (sajaNotifiedThisSession) return;
+      sajaNotifiedThisSession = true;
+
+      try {
+        const res = await fetch(SAJA_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            event: "unlock",
+            page: "saja",
+            timestamp: new Date().toISOString(),
+          }),
+        });
+        return await res.json();
+      } catch (_) {
+        sajaNotifiedThisSession = false;
+        return { ok: false };
+      }
+    }
 
     const introOverlay = document.getElementById("introOverlay");
     let introRunning = false;
@@ -737,6 +761,7 @@
       if (entered === CORRECT_PASS) {
         passError.textContent = "";
         lockScreen.classList.add("hidden");
+        notifySajaUnlock();
         startBackgroundSong();
         playSlowMoHeartMosaic(unlockMainCard);
       } else {
@@ -808,8 +833,6 @@
         updateDots();
       }, 250);
     });
-
-
 
     // إرسال الرسالة مباشرة إلى تليجرام محمد
     const TELEGRAM_USERNAME = "moooo7dy";
