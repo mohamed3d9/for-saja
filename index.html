@@ -18,7 +18,8 @@
       background: radial-gradient(circle at top, #1f141a 0%, #0d080c 60%, #050305 100%);
       color: #f3e9ee;
       min-height: 100vh;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -41,7 +42,24 @@
       bottom: -50px;
       opacity: 0;
       animation: floatUp linear infinite;
-      filter: blur(1px);
+      filter: blur(0.6px);
+    }
+
+    .bg-date {
+      position: absolute;
+      bottom: -60px;
+      opacity: 0;
+      font-weight: 700;
+      color: #f8b4c4;
+      background: rgba(139, 38, 62, 0.25);
+      border: 1px solid rgba(248, 180, 196, 0.35);
+      border-radius: 999px;
+      padding: 2px 10px;
+      text-shadow: 0 0 10px rgba(201, 91, 119, 0.55);
+      letter-spacing: 0.5px;
+      direction: ltr;
+      white-space: nowrap;
+      animation: floatUp linear infinite;
     }
 
     @keyframes floatUp {
@@ -50,10 +68,10 @@
         opacity: 0;
       }
       15% {
-        opacity: 0.45;
+        opacity: 0.55;
       }
       85% {
-        opacity: 0.45;
+        opacity: 0.55;
       }
       100% {
         transform: translateY(-115vh) scale(1.2) rotate(25deg);
@@ -79,6 +97,72 @@
         transform: translate(calc(-50% + var(--dx)), calc(-50% - 120px)) scale(1.4) rotate(var(--rot));
         opacity: 0;
       }
+    }
+
+    /* مشهد التمهيد: قلوب تمشي سلو موشن ورا بعض -> تترصص تشكل قلب كبير يملأ نصف الشاشة -> تتكسر وتتفرق */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      display: none;
+      overflow: hidden;
+      background: radial-gradient(circle at center, rgba(35, 16, 26, 0.55) 0%, rgba(5, 3, 5, 0.72) 100%);
+    }
+
+    .intro-overlay.active {
+      display: block;
+    }
+
+    .mosaic-heart {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      font-size: 20px;
+      line-height: 1;
+      opacity: 0;
+      will-change: transform, opacity;
+      transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.85);
+      filter: drop-shadow(0 0 8px rgba(248, 180, 196, 0.45));
+      transition: transform 2.2s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 0.6s ease;
+    }
+
+    .mosaic-heart.visible {
+      opacity: 0.96;
+    }
+
+    .mosaic-heart.assembled {
+      transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1);
+      opacity: 1;
+    }
+
+    .mosaic-heart.pulse {
+      transition: transform 0.35s ease-in-out;
+      transform: translate(calc(-50% + var(--tx) * 1.08), calc(-50% + var(--ty) * 1.08)) scale(1.15);
+    }
+
+    .mosaic-heart.scatter {
+      transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease-out;
+      transform: translate(calc(-50% + var(--ex)), calc(-50% + var(--ey))) scale(0.75) rotate(var(--er));
+      opacity: 0.7;
+    }
+
+    .mosaic-heart.monogram {
+      transition: transform 1.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease-in-out;
+      transform: translate(calc(-50% + var(--mx)), calc(-50% + var(--my))) scale(1.08) rotate(0deg);
+      opacity: 1;
+      filter: drop-shadow(0 0 12px rgba(248, 180, 196, 0.75));
+    }
+
+    .mosaic-heart.monogram-pulse {
+      transition: transform 0.38s ease-in-out;
+      transform: translate(calc(-50% + var(--mx) * 1.05), calc(-50% + var(--my) * 1.05)) scale(1.22) rotate(0deg);
+    }
+
+    .mosaic-heart.monogram-exit {
+      transition: transform 1.2s ease-in, opacity 1.1s ease-out;
+      transform: translate(calc(-50% + var(--mx)), calc(-50% + var(--my) - 90px)) scale(0.45) rotate(0deg);
+      opacity: 0;
     }
 
     /* شاشة الباسوورد الواجهة */
@@ -280,12 +364,60 @@
       border-radius: 4px;
       background: #c95b77;
     }
+
+    /* صندوق الرد / التعليق */
+    .reply-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: right;
+    }
+
+    .reply-box {
+      display: none;
+      margin-top: 12px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reply-box.open {
+      display: flex;
+    }
+
+    .reply-textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #f5edf0;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(248, 180, 196, 0.22);
+      border-radius: 14px;
+      padding: 12px 14px;
+      outline: none;
+    }
+
+    .reply-textarea:focus {
+      border-color: #c95b77;
+    }
+
+    .reply-status {
+      font-size: 12px;
+      color: #e8b8c5;
+      min-height: 18px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
 
   <!-- خلفية القلوب المتطايرة -->
   <div id="bg-hearts"></div>
+
+  <!-- مشهد القلوب التي تترصص على شكل قلب كبير ثم تتفرق -->
+  <div id="introOverlay" class="intro-overlay" aria-hidden="true"></div>
 
   <!-- شاشة الباسوورد الواجهة -->
   <div id="lockScreen" class="lock-screen">
@@ -330,16 +462,29 @@
     <div id="audioStatus" class="audio-status"></div>
 
     <div class="buttons">
-      <button id="playBtn" class="btn-primary">اسمعيني يا سجى 🎙️</button>
       <button id="nextBtn" class="btn-secondary">التالي</button>
     </div>
 
     <div id="dots" class="dots"></div>
+
+    <!-- خيار الرد / ترك تعليق -->
+    <div class="reply-section">
+      <button id="toggleReplyBtn" class="btn-secondary" style="width: 100%;">إرسال رسالة</button>
+
+      <div id="replyBox" class="reply-box">
+        <textarea
+          id="replyText"
+          class="reply-textarea"
+          placeholder="اكتبي ردك أو أي كلمة عايزة تقوليها هنا..."
+        ></textarea>
+        <button id="sendReplyBtn" class="btn-primary">إرسال رسالة</button>
+        <div id="replyStatus" class="reply-status"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ملفات الصوت (لازم تكون بنفس الأسماء دي في نفس المجلد) -->
-  <audio id="voiceAudio" src="voice.mp3" preload="auto"></audio>
-  <audio id="songAudio" src="song.mp3" preload="auto" loop></audio>
+  <audio id="songAudio" src="song.mp3" preload="auto" playsinline loop></audio>
 
   <script>
     // التحقق من الباسوورد
@@ -350,25 +495,245 @@
     const passError = document.getElementById("passError");
     const unlockBtn = document.getElementById("unlockBtn");
 
+    const introOverlay = document.getElementById("introOverlay");
+    let introRunning = false;
+    let introTimers = [];
+
+    function clearIntroTimers() {
+      introTimers.forEach((id) => clearTimeout(id));
+      introTimers = [];
+    }
+
+    function scheduleIntro(fn, ms) {
+      const id = setTimeout(fn, ms);
+      introTimers.push(id);
+      return id;
+    }
+
+    function playSlowMoHeartMosaic(onDone) {
+      if (introRunning) return;
+      introRunning = true;
+      clearIntroTimers();
+
+      introOverlay.innerHTML = "";
+      introOverlay.classList.add("active");
+
+      const vw = window.innerWidth || 360;
+      const vh = window.innerHeight || 640;
+      const scale = Math.max(6.5, Math.min(vw * 0.42, vh * 0.34) / 16);
+
+      // بناء نقاط تشكيل (S + M) بالقلوب
+      const unit = Math.min(vw * 0.14, vh * 0.085, 56);
+      const sPoints = [
+        [0.85, -0.95], [0.25, -1.0], [-0.45, -0.95], [-0.9, -0.65], [-0.9, -0.2],
+        [-0.35, 0.0], [0.35, 0.0], [0.9, 0.25], [0.9, 0.72], [0.35, 1.0],
+        [-0.35, 1.0], [-0.88, 0.82]
+      ].map(([x, y]) => ({ x: (-2.15 + x * 0.72) * unit, y: y * unit, sym: "❤️‍🩹" }));
+
+      const plusPoints = [
+        [0, -0.32], [0, 0], [0, 0.32], [-0.32, 0], [0.32, 0]
+      ].map(([x, y]) => ({ x: x * unit, y: y * unit, sym: "🩷" }));
+
+      const mPoints = [
+        [-0.95, 1.0], [-0.95, 0.35], [-0.95, -0.32], [-0.95, -0.98],
+        [-0.48, -0.45], [0, 0.05], [0.48, -0.45],
+        [0.95, -0.98], [0.95, -0.32], [0.95, 0.35], [0.95, 1.0]
+      ].map(([x, y]) => ({ x: (2.15 + x * 0.75) * unit, y: y * unit, sym: "❤️" }));
+
+      const monogramPoints = [...sPoints, ...plusPoints, ...mPoints];
+      const count = Math.max(42, monogramPoints.length);
+      const symbols = ["❤️", "❤️‍🩹", "🩷", "💔"];
+      const hearts = [];
+
+      for (let i = 0; i < count; i++) {
+        const t = (Math.PI * 2 * i) / count;
+        const hx = 16 * Math.pow(Math.sin(t), 3) * scale;
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * scale;
+
+        const mPt = monogramPoints[i % monogramPoints.length];
+
+        const el = document.createElement("div");
+        el.className = "mosaic-heart";
+        el.textContent = symbols[i % symbols.length];
+
+        const startX = (i % 2 === 0 ? -1 : 1) * (vw * 0.58 + Math.random() * 60);
+        const startY = vh * 0.55 - (i / count) * vh * 0.25;
+
+        const angle = Math.atan2(hy, hx) + (Math.random() - 0.5) * 0.55;
+        const dist = Math.max(vw, vh) * 0.45 + Math.random() * 110;
+        const ex = Math.cos(angle) * dist;
+        const ey = Math.sin(angle) * dist;
+        const er = ((Math.random() - 0.5) * 260).toFixed(0) + "deg";
+
+        el.style.setProperty("--sx", startX.toFixed(1) + "px");
+        el.style.setProperty("--sy", startY.toFixed(1) + "px");
+        el.style.setProperty("--tx", hx.toFixed(1) + "px");
+        el.style.setProperty("--ty", hy.toFixed(1) + "px");
+        el.style.setProperty("--ex", ex.toFixed(1) + "px");
+        el.style.setProperty("--ey", ey.toFixed(1) + "px");
+        el.style.setProperty("--er", er);
+        el.style.setProperty("--mx", mPt.x.toFixed(1) + "px");
+        el.style.setProperty("--my", mPt.y.toFixed(1) + "px");
+        el.style.fontSize = (scale < 10 ? 16 : 20) + "px";
+
+        introOverlay.appendChild(el);
+        hearts.push({ el, sym: mPt.sym });
+      }
+
+      // 1) خروج القلوب ورا بعضها في حركة بطيئة (سلو موشن) لتترصص جنب بعض وتشكل قلب كبير
+      const stepDelay = 70;
+      requestAnimationFrame(() => {
+        hearts.forEach(({ el }, idx) => {
+          scheduleIntro(() => {
+            if (!introRunning) return;
+            el.classList.add("visible", "assembled");
+          }, idx * stepDelay);
+        });
+      });
+
+      const allAssembledAt = count * stepDelay + 2250;
+
+      // 2) نبضة خفيفة للقلب الكبير المكتمل
+      scheduleIntro(() => {
+        if (!introRunning) return;
+        hearts.forEach(({ el }) => el.classList.add("pulse"));
+      }, allAssembledAt);
+
+      scheduleIntro(() => {
+        if (!introRunning) return;
+        hearts.forEach(({ el }) => el.classList.remove("pulse"));
+      }, allAssembledAt + 420);
+
+      // 3) تكسر القلب الكبير وتفرق القلوب لحظياً
+      const scatterAt = allAssembledAt + 880;
+      scheduleIntro(() => {
+        if (!introRunning) return;
+        hearts.forEach(({ el }, idx) => {
+          scheduleIntro(() => {
+            if (!introRunning) return;
+            el.textContent = "💔";
+            el.classList.add("scatter");
+          }, idx * 12);
+        });
+      }, scatterAt);
+
+      // 4) إعادة ترصيص الجروب لتشكيل S + M بالقلوب
+      const monogramAt = scatterAt + 1150;
+      scheduleIntro(() => {
+        if (!introRunning) return;
+        hearts.forEach(({ el, sym }, idx) => {
+          scheduleIntro(() => {
+            if (!introRunning) return;
+            el.textContent = sym;
+            el.classList.remove("assembled", "pulse", "scatter");
+            el.classList.add("visible", "monogram");
+          }, idx * 26);
+        });
+      }, monogramAt);
+
+      // 5) نبضة خفيفة على S + M ثم التلاشي وفتح البطاقة
+      const pulseMonogramAt = monogramAt + 2150;
+      scheduleIntro(() => {
+        if (!introRunning) return;
+        hearts.forEach(({ el }) => el.classList.add("monogram-pulse"));
+      }, pulseMonogramAt);
+
+      scheduleIntro(() => {
+        if (!introRunning) return;
+        hearts.forEach(({ el }) => el.classList.remove("monogram-pulse"));
+      }, pulseMonogramAt + 400);
+
+      const exitAt = pulseMonogramAt + 1150;
+      scheduleIntro(() => {
+        if (!introRunning) return;
+        hearts.forEach(({ el }, idx) => {
+          scheduleIntro(() => {
+            if (!introRunning) return;
+            el.classList.add("monogram-exit");
+          }, idx * 18);
+        });
+      }, exitAt);
+
+      // 6) إنهاء المشهد وإظهار البطاقة الرئيسية
+      scheduleIntro(() => {
+        introOverlay.classList.remove("active");
+        introOverlay.innerHTML = "";
+        clearIntroTimers();
+        introRunning = false;
+        if (typeof onDone === "function") {
+          onDone();
+        }
+      }, exitAt + 1500);
+    }
+
+    function unlockMainCard() {
+      lockScreen.classList.add("hidden");
+      mainCard.classList.remove("locked");
+    }
+
+    let songUnlockedByUser = false;
+
+    function unlockAudioElements() {
+      if (songUnlockedByUser) return;
+      songUnlockedByUser = true;
+      try {
+        songAudio.muted = false;
+        songAudio.volume = 1.0;
+        songAudio.load();
+      } catch (_) {}
+    }
+
+    function startBackgroundSong() {
+      try {
+        songAudio.muted = false;
+        songAudio.volume = 1.0;
+        songAudio.loop = true;
+        const p = songAudio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (audioStatus) audioStatus.textContent = "الأغنية تعمل تلقائياً";
+          }).catch(() => {
+            if (audioStatus) audioStatus.textContent = "اضغط في أي مكان لتشغيل الأغنية";
+          });
+        }
+      } catch (_) {}
+    }
+
+    // محاولة تشغيل الأغنية تلقائياً فور تحميل الصفحة وعند أي لمسة احتياطياً
+    window.addEventListener("load", () => {
+      startBackgroundSong();
+    });
+    document.addEventListener("pointerdown", () => {
+      if (songAudio.paused) startBackgroundSong();
+    }, { once: false });
+
     function checkPassword() {
-      const entered = passInput.value.trim();
+      if (introRunning) return;
+      const entered = passInput.value.trim().replace(/\s+/g, "");
       if (entered === CORRECT_PASS) {
         passError.textContent = "";
         lockScreen.classList.add("hidden");
-        mainCard.classList.remove("locked");
+        startBackgroundSong();
+        playSlowMoHeartMosaic(unlockMainCard);
       } else {
         passError.textContent = "الباسوورد غير صحيح، حاول تاني";
       }
     }
 
+    unlockBtn.addEventListener("pointerdown", () => {
+      unlockAudioElements();
+    });
+
     unlockBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      unlockAudioElements();
       checkPassword();
     });
 
     passInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
+        unlockAudioElements();
         checkPassword();
       }
     });
@@ -389,14 +754,10 @@
     let currentIndex = 0;
     const messageEl = document.getElementById("message");
     const nextBtn = document.getElementById("nextBtn");
-    const playBtn = document.getElementById("playBtn");
     const audioStatus = document.getElementById("audioStatus");
     const dotsContainer = document.getElementById("dots");
 
-    const voiceAudio = document.getElementById("voiceAudio");
     const songAudio = document.getElementById("songAudio");
-
-    let stage = "idle"; // idle -> voice -> song
 
     // إنشاء نقاط التقدم
     messages.forEach((_, idx) => {
@@ -424,57 +785,109 @@
       }, 250);
     });
 
-    // تشغيل التسجيل الصوتي أولاً ثم الأغنية تلقائياً
-    playBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
 
-      if (stage === "idle") {
-        stage = "voice";
-        audioStatus.textContent = "جاري تشغيل تسجيلي الصوتي...";
-        playBtn.textContent = "إيقاف مؤقت";
-        voiceAudio.play().catch(() => {
-          audioStatus.textContent = "تأكد من وجود ملف voice.mp3 بجانب index.html";
-          stage = "idle";
-          playBtn.textContent = "اسمعيني يا سجى 🎙️";
-        });
-      } else if (stage === "voice") {
-        if (voiceAudio.paused) {
-          voiceAudio.play();
-          playBtn.textContent = "إيقاف مؤقت";
-          audioStatus.textContent = "جاري تشغيل تسجيلي الصوتي...";
-        } else {
-          voiceAudio.pause();
-          playBtn.textContent = "متابعة الصوت";
-          audioStatus.textContent = "تم إيقاف الصوت مؤقتاً";
-        }
-      } else if (stage === "song") {
-        if (songAudio.paused) {
-          songAudio.play();
-          playBtn.textContent = "إيقاف الأغنية";
-          audioStatus.textContent = "";
-        } else {
-          songAudio.pause();
-          playBtn.textContent = "تشغيل الأغنية";
-          audioStatus.textContent = "";
-        }
-      }
+
+    // إرسال الرسالة مباشرة إلى تليجرام محمد
+    const TELEGRAM_USERNAME = "moooo7dy";
+    const toggleReplyBtn = document.getElementById("toggleReplyBtn");
+    const replyBox = document.getElementById("replyBox");
+    const replyText = document.getElementById("replyText");
+    const sendReplyBtn = document.getElementById("sendReplyBtn");
+    const replyStatus = document.getElementById("replyStatus");
+
+    toggleReplyBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      replyBox.classList.toggle("open");
     });
 
-    // أول ما يخلص تسجيل صوتك، تشتغل الأغنية بهدوء بدون أي نص إضافي
-    voiceAudio.addEventListener("ended", () => {
-      stage = "song";
-      audioStatus.textContent = "";
-      playBtn.textContent = "إيقاف الأغنية";
-      songAudio.play().catch(() => {
-        audioStatus.textContent = "تأكد من وجود ملف song.mp3 بجانب index.html";
+    replyText.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+    });
+
+    // صندوق خيارات الإرسال داخل الصفحة بدون أي تحويل تلقائي أو فتح tg:resolve
+    let replyActionsWrap = document.getElementById("replyActionsWrap");
+    if (!replyActionsWrap) {
+      replyActionsWrap = document.createElement("div");
+      replyActionsWrap.id = "replyActionsWrap";
+      replyActionsWrap.style.cssText = "display:none; margin-top:10px; gap:8px; flex-direction:column; text-align:center;";
+      replyActionsWrap.innerHTML = `
+        <div id="replyPreview" style="background:rgba(255,255,255,0.05); border:1px solid rgba(248,180,196,0.2); border-radius:12px; padding:10px 12px; font-size:13px; color:#f5edf0; white-space:pre-wrap; text-align:right;"></div>
+        <div style="display:flex; gap:8px;">
+          <button id="copyReplyBtn" type="button" class="btn-secondary" style="flex:1; padding:10px 12px; font-size:13px;">نسخ الرسالة</button>
+          <a id="openTgLink" href="https://t.me/moooo7dy" target="_blank" rel="noopener noreferrer" style="flex:1; display:flex; align-items:center; justify-content:center; text-decoration:none; background:rgba(255,255,255,0.08); color:#f3dce3; border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:10px 12px; font-size:13px; font-weight:700;">فتح محادثة @moooo7dy</a>
+        </div>
+      `;
+      replyStatus.insertAdjacentElement("afterend", replyActionsWrap);
+    }
+
+    function copyTextFallback(str) {
+      if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(str).then(() => true).catch(() => legacyCopy(str));
+      }
+      return Promise.resolve(legacyCopy(str));
+    }
+
+    function legacyCopy(str) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = str;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    const replyPreview = document.getElementById("replyPreview");
+    const copyReplyBtn = document.getElementById("copyReplyBtn");
+    const openTgLink = document.getElementById("openTgLink");
+
+    copyReplyBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const previewText = replyPreview.textContent || "";
+      copyTextFallback(previewText).then((copied) => {
+        replyStatus.textContent = copied
+          ? "تم نسخ الرسالة، تقدر تلصقها في @moooo7dy وقت ما تحب."
+          : "تعذر النسخ تلقائياً، انسخ النص من المربع بالأعلى.";
       });
     });
 
-    // توليد قلوب الخلفية المتطايرة (قلوب مكسورة ومضمدة)
+    sendReplyBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const text = replyText.value.trim();
+
+      if (!text) {
+        replyStatus.textContent = "اكتب رسالة أولاً قبل الإرسال.";
+        replyActionsWrap.style.display = "none";
+        return;
+      }
+
+      const cleanUser = TELEGRAM_USERNAME.replace(/^@+/, "").trim() || "moooo7dy";
+      const formattedMsg = "رسالة من سجى ❤️‍🩹:\n" + text;
+
+      replyPreview.textContent = formattedMsg;
+      openTgLink.href = "https://t.me/" + encodeURIComponent(cleanUser);
+      replyActionsWrap.style.display = "flex";
+
+      copyTextFallback(formattedMsg).then((copied) => {
+        replyStatus.textContent = copied
+          ? "تم حفظ وتجهيز الرسالة داخل الصفحة ونسخها — بدون أي فتح تلقائي للتليجرام."
+          : "تم تجهيز الرسالة داخل الصفحة — انسخها يدوياً وأرسلها إلى @" + cleanUser + ".";
+      });
+    });
+
+    // توليد قلوب الخلفية المتطايرة (قلوب مكسورة ومضمدة) مع التواريخ الأربعة
     const bgHearts = document.getElementById("bg-hearts");
     const heartSymbols = ["💔", "❤️‍🩹"];
+    const floatingDates = ["7/3", "21/11", "25/1", "9/1"];
 
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 26; i++) {
       const heart = document.createElement("div");
       heart.className = "bg-heart";
       heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
@@ -483,6 +896,17 @@
       heart.style.animationDuration = (9 + Math.random() * 10) + "s";
       heart.style.animationDelay = (-Math.random() * 15) + "s";
       bgHearts.appendChild(heart);
+    }
+
+    for (let i = 0; i < 12; i++) {
+      const dateEl = document.createElement("div");
+      dateEl.className = "bg-date";
+      dateEl.textContent = floatingDates[i % floatingDates.length];
+      dateEl.style.left = (4 + Math.random() * 88) + "vw";
+      dateEl.style.fontSize = (15 + Math.random() * 8) + "px";
+      dateEl.style.animationDuration = (11 + Math.random() * 9) + "s";
+      dateEl.style.animationDelay = (-Math.random() * 16) + "s";
+      bgHearts.appendChild(dateEl);
     }
 
     // إطلاق قلوب مكسورة ومضمدة عند أي لمسة على الشاشة
