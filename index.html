@@ -278,6 +278,29 @@
       display: block;
     }
 
+    .photo-download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8d4de;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(248, 180, 196, 0.28);
+      border-radius: 999px;
+      padding: 6px 14px;
+      margin: 0 auto 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .photo-download-btn:active {
+      transform: scale(0.96);
+    }
+
     .subtitle {
       font-size: 13px;
       color: #b79ea8;
@@ -447,15 +470,16 @@
         src="photo.jpg"
         alt="صورة"
         class="mini-photo"
-        onerror="document.getElementById('miniPhotoWrap').style.display='none';"
+        onerror="document.getElementById('miniPhotoWrap').style.display='none'; document.getElementById('downloadPhotoBtn').style.display='none';"
       />
     </div>
+    <button id="downloadPhotoBtn" type="button" class="photo-download-btn">تحميل الصورة ⬇️</button>
 
     <div class="subtitle">كلام طالع من قلب مكسور ولسه بحبك</div>
 
     <div class="message-box">
       <p id="message" class="message-text">
-        سجى... قبل ما تقري الكلام ده، اضغطي الزر التحت ده 💔
+        ده الجزء التاني، بتمنى إنك تكوني شفتي الجزء الأول وسمعتي الريكورد الختيتو ليك.
       </p>
     </div>
 
@@ -744,11 +768,11 @@
 
     // الرسائل
     const messages = [
-      "سجى... قبل ما تقري الكلام ده، اضغطي الزر التحت ده 💔",
-      "ما كان ساهل علي أقف وأقول إني غلطت، بس الوجع الحقيقي إني خذلت زولة كانت دايماً بتستاهل مني الأمان والوفاء.",
-      "الشوق ما خلا فيني حيل، كل ما أحاول أسكتو بلقى تفاصيلك وصوتك وضحكتك لسه ساكنين جواي وما قادرين يطلعوا ❤️‍🩹",
-      "لو الخذلان كسر شي بيناتنا، أنا آسف من كل قلبي على كل دمعة أو لحظة زعل سببتها ليك، حتى لو من غير قصد.",
-      "ما طالب منك شي... بس كوني بخير وادي نفسك فرصة تداوي بيها الوجع السببتو ليك."
+      "ده الجزء التاني، بتمنى إنك تكوني شفتي الجزء الأول وسمعتي الريكورد الختيتو ليك.",
+      "الكلام المرة دي ما شوق ولا عتاب، ده نصح صادق من زول عايز يشوفك أحسن. د نصح من اب لبنتو وانتي فعلا كنتي بنتي واكتر. عارف حتقولي تصرفاتك م كانت بتوحي بكدا م عايز ارمي اللوم عليك بس تصرفاتي كانت بسببك او انا اسف. تصرفاتي من لحظه م انتي حسيتيها اتغيرت كانت بسبب اني بقيت م محمد انجرفت ورا مشاعري ايا كانت لو زعل او غضب او كره لجزو معين فيك بس لو رجعنا ورا حالق اني السبب في كل واني م اتصرفت بحكمه في موقف زي دا. وانا بتكلم عن الموقف الغير مجرى علاقتنا من اساسها. على العموم خلي العادات الكعبة البتعملي فيها.",
+      "إنتي بتستاهلي تكوني زولة كويسة ومرتاحة مع نفسك، ما محتاجة تثبتي حاجة لزول ولا تفضلي في دوائر بتتعبك.",
+      "انتبهي لنفسك ولصحتك ليومك وللناس البتحبك بجد. اهتمامك بروحك هو أول خطوة لقدام وواصلي حياتك واتخطيني عادي، ما تقيفي على ذكرا ولا على الماضي.",
+      "ربنا يكتب ليك الخير ويكملك في كل خطوة. بحبك."
     ];
 
     let currentIndex = 0;
@@ -881,6 +905,38 @@
     document.addEventListener("pointerdown", (e) => {
       spawnTouchHearts(e.clientX, e.clientY);
     });
+
+    // تحميل الصورة المرفوعة (photo.jpg)
+    const downloadPhotoBtn = document.getElementById("downloadPhotoBtn");
+    if (downloadPhotoBtn) {
+      downloadPhotoBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const photoUrl = "photo.jpg";
+        const fileName = "photo.jpg";
+        try {
+          const res = await fetch(photoUrl, { cache: "no-store" });
+          if (!res.ok) throw new Error("fetch failed");
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+          if (audioStatus) audioStatus.textContent = "تم بدء تحميل الصورة";
+        } catch (_) {
+          const a = document.createElement("a");
+          a.href = photoUrl;
+          a.download = fileName;
+          a.target = "_blank";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+      });
+    }
   </script>
 </body>
 </html>
