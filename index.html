@@ -166,7 +166,8 @@
     }
 
     /* شاشة الباسوورد الواجهة */
-    .lock-screen {
+    .lock-screen,
+    .deleted-screen {
       position: relative;
       z-index: 15;
       width: 100%;
@@ -182,21 +183,25 @@
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
-    .lock-screen.hidden {
+    .lock-screen.hidden,
+    .deleted-screen.hidden {
       display: none;
     }
 
-    .lock-title {
+    .lock-title,
+    .deleted-title {
       font-size: 22px;
       font-weight: 700;
       color: #f8b4c4;
       margin-bottom: 8px;
     }
 
-    .lock-subtitle {
-      font-size: 13px;
+    .lock-subtitle,
+    .deleted-subtitle {
+      font-size: 14px;
       color: #b79ea8;
-      margin-bottom: 22px;
+      line-height: 1.8;
+      margin-bottom: 18px;
     }
 
     .pass-hint {
@@ -308,23 +313,69 @@
     }
 
     .message-box {
-      min-height: 145px;
+      min-height: 170px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+      padding: 12px 6px;
+      background: transparent;
+      border: none;
     }
 
     .message-text {
-      font-size: 17px;
-      line-height: 1.9;
-      color: #f5edf0;
-      transition: opacity 0.4s ease, transform 0.4s ease;
+      font-size: 19px;
+      line-height: 2.05;
+      color: #fff5f8;
+      font-weight: 700;
+      text-shadow: 0 2px 18px rgba(248, 180, 196, 0.28);
+      will-change: transform, opacity, filter;
+      opacity: 0;
+      transform: translateY(90px);
     }
 
-    .message-text.fade {
-      opacity: 0;
-      transform: translateY(8px);
+    .message-text.rise-fade {
+      animation: riseAndFade var(--msg-duration, 6200ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes riseAndFade {
+      0% {
+        opacity: 0;
+        transform: translateY(95px) scale(0.96);
+        filter: blur(2px);
+      }
+      18% {
+        opacity: 1;
+        transform: translateY(18px) scale(1);
+        filter: blur(0px);
+      }
+      58% {
+        opacity: 0.92;
+        transform: translateY(-26px) scale(1);
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-105px) scale(0.97);
+        filter: blur(3px);
+      }
+    }
+
+    .next-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .btn-next-mini {
+      padding: 6px 14px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f3dce3;
+      border: 1px solid rgba(248, 180, 196, 0.25);
     }
 
     .audio-status {
@@ -338,6 +389,12 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .buttons-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
     button {
@@ -355,10 +412,21 @@
       transform: scale(0.97);
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-primary {
       background: linear-gradient(135deg, #8b263e, #5a182b);
       color: #fff;
       box-shadow: 0 6px 20px rgba(139, 38, 62, 0.35);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #a81c36, #5e0c1b);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(168, 28, 54, 0.35);
     }
 
     .btn-secondary {
@@ -432,6 +500,48 @@
       min-height: 18px;
       text-align: center;
     }
+
+    /* قسم سؤال الحذف النهائي */
+    .delete-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+
+    .delete-question {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8b4c4;
+      margin-bottom: 10px;
+    }
+
+    .delete-confirm-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(168, 28, 54, 0.16);
+      border: 1px solid rgba(255, 143, 168, 0.35);
+    }
+
+    .delete-confirm-box.open {
+      display: block;
+    }
+
+    .delete-confirm-text {
+      font-size: 13px;
+      color: #ffd6e0;
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+
+    .delete-status {
+      font-size: 12px;
+      color: #ff9eb5;
+      min-height: 18px;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -441,6 +551,14 @@
 
   <!-- مشهد القلوب التي تترصص على شكل قلب كبير ثم تتفرق -->
   <div id="introOverlay" class="intro-overlay" aria-hidden="true"></div>
+
+  <!-- شاشة الحذف النهائي -->
+  <div id="deletedScreen" class="deleted-screen hidden">
+    <div class="deleted-title">تم حذف الصفحة نهائياً 🗑️</div>
+    <div class="deleted-subtitle">
+      تم إغلاق هذه الصفحة ولن تفتح مرة أخرى من أي جهاز.
+    </div>
+  </div>
 
   <!-- شاشة الباسوورد الواجهة -->
   <div id="lockScreen" class="lock-screen">
@@ -479,15 +597,15 @@
 
     <div class="message-box">
       <p id="message" class="message-text">
-        ده الجزء التاني، بتمنى إنك تكوني شفتي الجزء الأول وسمعتي الريكورد الختيتو ليك.
+        دا الجزو الاخير يا سجى💔
       </p>
     </div>
 
-    <div id="audioStatus" class="audio-status"></div>
-
-    <div class="buttons">
-      <button id="nextBtn" class="btn-secondary">التالي</button>
+    <div class="next-row">
+      <button id="nextBtn" type="button" class="btn-next-mini">التالي</button>
     </div>
+
+    <div id="audioStatus" class="audio-status"></div>
 
     <div id="dots" class="dots"></div>
 
@@ -505,25 +623,75 @@
         <div id="replyStatus" class="reply-status"></div>
       </div>
     </div>
+
+    <!-- سؤال الحذف النهائي عبر Cloudflare KV -->
+    <div class="delete-section">
+      <div class="delete-question">هل تريد حذف الصفحة نهائياً؟</div>
+      <div class="buttons-row">
+        <button id="deleteYesBtn" type="button" class="btn-danger">نعم</button>
+        <button id="deleteNoBtn" type="button" class="btn-secondary">لا</button>
+      </div>
+
+      <div id="deleteConfirmBox" class="delete-confirm-box">
+        <div class="delete-confirm-text">
+          تأكيد: إذا ضغطت «تأكيد الحذف»، ستُحذف الصفحة نهائياً ولن تفتح مرة أخرى لأي شخص.
+        </div>
+        <div class="buttons-row">
+          <button id="confirmDeleteBtn" type="button" class="btn-danger">تأكيد الحذف</button>
+          <button id="cancelDeleteBtn" type="button" class="btn-secondary">تراجع</button>
+        </div>
+      </div>
+      <div id="deleteStatus" class="delete-status"></div>
+    </div>
   </div>
 
   <!-- ملفات الصوت (لازم تكون بنفس الأسماء دي في نفس المجلد) -->
   <audio id="songAudio" src="song.mp3" preload="auto" playsinline loop></audio>
 
   <script>
-    // التحقق من الباسوورد + إشعار تليجرام وعداد KV عبر Cloudflare Worker
+    // التحقق من الباسوورد + إشعار تليجرام وعداد KV والحذف النهائي عبر Cloudflare Worker
     const CORRECT_PASS = "25/1";
     const SAJA_WORKER_URL = "https://saga-notify.md0905062502.workers.dev/";
+    const LOCAL_DELETED_KEY = "saja_page_permanently_deleted";
     let sajaNotifiedThisSession = false;
+    let isPageDeleted = false;
 
+    const deletedScreen = document.getElementById("deletedScreen");
     const lockScreen = document.getElementById("lockScreen");
     const mainCard = document.getElementById("mainCard");
     const passInput = document.getElementById("passInput");
     const passError = document.getElementById("passError");
     const unlockBtn = document.getElementById("unlockBtn");
 
+    function showDeletedState() {
+      isPageDeleted = true;
+      try {
+        localStorage.setItem(LOCAL_DELETED_KEY, "1");
+      } catch (_) {}
+      lockScreen.classList.add("hidden");
+      mainCard.classList.add("locked");
+      deletedScreen.classList.remove("hidden");
+      try {
+        songAudio.pause();
+      } catch (_) {}
+    }
+
+    async function checkRemoteDeletionStatus() {
+      try {
+        localStorage.getItem(LOCAL_DELETED_KEY);
+      } catch (_) {}
+
+      try {
+        const res = await fetch(SAJA_WORKER_URL, { method: "GET", cache: "no-store" });
+        const data = await res.json();
+        if (data && data.deleted === true) {
+          showDeletedState();
+        }
+      } catch (_) {}
+    }
+
     async function notifySajaUnlock() {
-      if (sajaNotifiedThisSession) return;
+      if (isPageDeleted || sajaNotifiedThisSession) return;
       sajaNotifiedThisSession = true;
 
       try {
@@ -531,12 +699,17 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            action: "unlock",
             event: "unlock",
             page: "saja",
             timestamp: new Date().toISOString(),
           }),
         });
-        return await res.json();
+        const data = await res.json();
+        if (data && data.deleted === true) {
+          showDeletedState();
+        }
+        return data;
       } catch (_) {
         sajaNotifiedThisSession = false;
         return { ok: false };
@@ -559,7 +732,7 @@
     }
 
     function playSlowMoHeartMosaic(onDone) {
-      if (introRunning) return;
+      if (isPageDeleted || introRunning) return;
       introRunning = true;
       clearIntroTimers();
 
@@ -628,7 +801,6 @@
         hearts.push({ el, sym: mPt.sym });
       }
 
-      // 1) خروج القلوب ورا بعضها في حركة بطيئة (سلو موشن) لتترصص جنب بعض وتشكل قلب كبير
       const stepDelay = 70;
       requestAnimationFrame(() => {
         hearts.forEach(({ el }, idx) => {
@@ -641,7 +813,6 @@
 
       const allAssembledAt = count * stepDelay + 2250;
 
-      // 2) نبضة خفيفة للقلب الكبير المكتمل
       scheduleIntro(() => {
         if (!introRunning) return;
         hearts.forEach(({ el }) => el.classList.add("pulse"));
@@ -652,7 +823,6 @@
         hearts.forEach(({ el }) => el.classList.remove("pulse"));
       }, allAssembledAt + 420);
 
-      // 3) تكسر القلب الكبير وتفرق القلوب لحظياً
       const scatterAt = allAssembledAt + 880;
       scheduleIntro(() => {
         if (!introRunning) return;
@@ -665,7 +835,6 @@
         });
       }, scatterAt);
 
-      // 4) إعادة ترصيص الجروب لتشكيل S + M بالقلوب
       const monogramAt = scatterAt + 1150;
       scheduleIntro(() => {
         if (!introRunning) return;
@@ -679,7 +848,6 @@
         });
       }, monogramAt);
 
-      // 5) نبضة خفيفة على S + M ثم التلاشي وفتح البطاقة
       const pulseMonogramAt = monogramAt + 2150;
       scheduleIntro(() => {
         if (!introRunning) return;
@@ -702,7 +870,6 @@
         });
       }, exitAt);
 
-      // 6) إنهاء المشهد وإظهار البطاقة الرئيسية
       scheduleIntro(() => {
         introOverlay.classList.remove("active");
         introOverlay.innerHTML = "";
@@ -715,8 +882,10 @@
     }
 
     function unlockMainCard() {
+      if (isPageDeleted) return;
       lockScreen.classList.add("hidden");
       mainCard.classList.remove("locked");
+      startFloatingMessagesFromFirst();
     }
 
     let songUnlockedByUser = false;
@@ -732,6 +901,7 @@
     }
 
     function startBackgroundSong() {
+      if (isPageDeleted) return;
       try {
         songAudio.muted = false;
         songAudio.volume = 1.0;
@@ -747,15 +917,19 @@
       } catch (_) {}
     }
 
-    // محاولة تشغيل الأغنية تلقائياً فور تحميل الصفحة وعند أي لمسة احتياطياً
     window.addEventListener("load", () => {
+      checkRemoteDeletionStatus();
       startBackgroundSong();
     });
     document.addEventListener("pointerdown", () => {
-      if (songAudio.paused) startBackgroundSong();
+      if (!isPageDeleted && songAudio.paused) startBackgroundSong();
     }, { once: false });
 
     function checkPassword() {
+      if (isPageDeleted) {
+        showDeletedState();
+        return;
+      }
       if (introRunning) return;
       const entered = passInput.value.trim().replace(/\s+/g, "");
       if (entered === CORRECT_PASS) {
@@ -791,16 +965,24 @@
       e.stopPropagation();
     });
 
-    // الرسائل
+    // الرسائل العائمة التلقائية المتكررة
     const messages = [
-      "ده الجزء التاني، بتمنى إنك تكوني شفتي الجزء الأول وسمعتي الريكورد الختيتو ليك.",
-      "الكلام المرة دي ما شوق ولا عتاب، ده نصح صادق من زول عايز يشوفك أحسن. د نصح من اب لبنتو وانتي فعلا كنتي بنتي واكتر. عارف حتقولي تصرفاتك م كانت بتوحي بكدا م عايز ارمي اللوم عليك بس تصرفاتي كانت بسببك او انا اسف. تصرفاتي من لحظه م انتي حسيتيها اتغيرت كانت بسبب اني بقيت م محمد انجرفت ورا مشاعري ايا كانت لو زعل او غضب او كره لجزو معين فيك بس لو رجعنا ورا حالق اني السبب في كل واني م اتصرفت بحكمه في موقف زي دا. وانا بتكلم عن الموقف الغير مجرى علاقتنا من اساسها. على العموم خلي العادات الكعبة البتعملي فيها.",
-      "إنتي بتستاهلي تكوني زولة كويسة ومرتاحة مع نفسك، ما محتاجة تثبتي حاجة لزول ولا تفضلي في دوائر بتتعبك.",
-      "انتبهي لنفسك ولصحتك ليومك وللناس البتحبك بجد. اهتمامك بروحك هو أول خطوة لقدام وواصلي حياتك واتخطيني عادي، ما تقيفي على ذكرا ولا على الماضي.",
-      "ربنا يكتب ليك الخير ويكملك في كل خطوة. بحبك."
+      "دا الجزو الاخير يا سجى💔",
+      "حتمرّ السنوات وحتتبدل القلوب،",
+      "لكن حتبقى صورةٌ قديمةٌ واحدة",
+      "شاهدةً على زمنٍ كان فيه الودّ صادق",
+      "هي ذكريات دافيه وم فضل فقلبي غيرها بنتكي عليها",
+      "عشان اقاوم قسوة الأيام",
+      "بتمنى من كل قلبي انك م تشوفي الا الخير❤️‍🩹",
+      "خلي بالك من نفسك",
+      "وربنا يجمعنا في وقت وظروف احسن من دي ❤️‍🩹",
+      "اتذكريني بالسمح 🤍",
+      "كوني بخير..."
     ];
 
     let currentIndex = 0;
+    let autoCycleTimer = null;
+    let messagesStarted = false;
     const messageEl = document.getElementById("message");
     const nextBtn = document.getElementById("nextBtn");
     const audioStatus = document.getElementById("audioStatus");
@@ -808,7 +990,6 @@
 
     const songAudio = document.getElementById("songAudio");
 
-    // إنشاء نقاط التقدم
     messages.forEach((_, idx) => {
       const dot = document.createElement("div");
       dot.className = "dot" + (idx === 0 ? " active" : "");
@@ -822,16 +1003,42 @@
       });
     }
 
-    // زر التالي
+    function getReadingDuration(text) {
+      const words = text.trim().split(/\s+/).filter(Boolean).length;
+      return Math.max(4800, Math.min(8600, 3200 + words * 560));
+    }
+
+    function playMessageAt(idx) {
+      if (isPageDeleted) return;
+      clearTimeout(autoCycleTimer);
+
+      currentIndex = ((idx % messages.length) + messages.length) % messages.length;
+      const text = messages[currentIndex];
+      const duration = getReadingDuration(text);
+
+      updateDots();
+      messageEl.classList.remove("rise-fade");
+      void messageEl.offsetWidth;
+      messageEl.textContent = text;
+      messageEl.style.setProperty("--msg-duration", duration + "ms");
+      messageEl.classList.add("rise-fade");
+
+      autoCycleTimer = setTimeout(() => {
+        playMessageAt(currentIndex + 1);
+      }, duration);
+    }
+
+    function startFloatingMessagesFromFirst() {
+      if (messagesStarted || isPageDeleted) return;
+      messagesStarted = true;
+      playMessageAt(0);
+    }
+
+    nextBtn.textContent = "التالي";
     nextBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      currentIndex = (currentIndex + 1) % messages.length;
-      messageEl.classList.add("fade");
-      setTimeout(() => {
-        messageEl.textContent = messages[currentIndex];
-        messageEl.classList.remove("fade");
-        updateDots();
-      }, 250);
+      messagesStarted = true;
+      playMessageAt(currentIndex + 1);
     });
 
     // إرسال الرسالة مباشرة إلى تليجرام محمد
@@ -880,6 +1087,59 @@
       }, 900);
     });
 
+    // منطق سؤال الحذف النهائي (نعم / لا) عبر Cloudflare KV
+    const deleteYesBtn = document.getElementById("deleteYesBtn");
+    const deleteNoBtn = document.getElementById("deleteNoBtn");
+    const deleteConfirmBox = document.getElementById("deleteConfirmBox");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+    const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+    const deleteStatus = document.getElementById("deleteStatus");
+
+    deleteYesBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteConfirmBox.classList.add("open");
+      deleteStatus.textContent = "";
+    });
+
+    deleteNoBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteConfirmBox.classList.remove("open");
+      deleteStatus.textContent = "تم الإبقاء على الصفحة.";
+    });
+
+    cancelDeleteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteConfirmBox.classList.remove("open");
+      deleteStatus.textContent = "";
+    });
+
+    confirmDeleteBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      confirmDeleteBtn.disabled = true;
+      deleteStatus.textContent = "جاري حذف الصفحة نهائياً...";
+
+      try {
+        const res = await fetch(SAJA_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "delete",
+            page: "saja",
+            timestamp: new Date().toISOString(),
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data && data.deleted) {
+          showDeletedState();
+          return;
+        }
+        throw new Error("delete_failed");
+      } catch (_) {
+        confirmDeleteBtn.disabled = false;
+        deleteStatus.textContent = "تعذر إتمام الحذف الآن، حاول مرة أخرى.";
+      }
+    });
+
     // توليد قلوب الخلفية المتطايرة (قلوب مكسورة ومضمدة) مع التواريخ الأربعة
     const bgHearts = document.getElementById("bg-hearts");
     const heartSymbols = ["💔", "❤️‍🩹"];
@@ -907,7 +1167,6 @@
       bgHearts.appendChild(dateEl);
     }
 
-    // إطلاق قلوب مكسورة ومضمدة عند أي لمسة على الشاشة
     function spawnTouchHearts(x, y) {
       const count = 4;
       for (let i = 0; i < count; i++) {
